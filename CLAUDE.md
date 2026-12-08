@@ -101,5 +101,7 @@ prefixado `[PREVIEW]`.
 `honeywood.yml` faz send → rebuild → deploy Pages num só run, em 2 crons diários
 (11:00 e 17:00 UTC). O cron real é um **Cloudflare Cron Trigger** (`worker/wrangler.toml`)
 que dispara `workflow_dispatch` (o `on: schedule` do GitHub foi retirado por ser
-impontual). Gráfico de atraso do cron (operacional, não linkado) em `/status.html`.
+impontual). O passo `deploy-pages` tem **uma segunda tentativa** (30 s depois) nos dois workflows:
+a API do GitHub por vezes lista 0 artefactos logo após o upload (actions/deploy-pages#451).
+Gráfico de atraso do cron (operacional, não linkado) em `/status.html`.
 → memórias `project-ops-status-dashboard`, `project-send-partial-failure`.
