@@ -21,13 +21,13 @@
 //   GH_DISPATCH_TOKEN (secret) a fine-grained PAT, repo lpduarte/honeywood only,
 //                     Actions: read & write — just enough to dispatch the workflow
 //
-// The pages mirror the archive site (lpduarte.github.io/honeywood): EB Garamond +
+// The pages mirror the archive site (honeywood.lp-cd.com): EB Garamond +
 // Mea Culpa title, paper/pattern background, card, light+dark. Assets are reused
 // from the Pages site by absolute URL — see worker/preview.mjs to preview locally.
 
 const GIST_API = 'https://api.github.com/gists/';
 const FILE = 'honeywood_recipients.json';
-const PAGES = 'https://lpduarte.github.io/honeywood';
+const PAGES = 'https://honeywood.lp-cd.com';
 const DISPATCH_API =
   'https://api.github.com/repos/lpduarte/honeywood/actions/workflows/honeywood.yml/dispatches';
 

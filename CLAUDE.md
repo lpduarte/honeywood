@@ -6,7 +6,9 @@ ano real (1924→2026, 1925→2027, 1926→2028; dia/mês preservados). Cada car
 como se acontecesse hoje, ao longo de ~3 anos. Projeto pessoal, não comercial.
 
 **Estado: LIVE.** Primeiro envio 14 Jun 2026; último 14 Fev 2028. Livro inteiro já
-limpo (375 registos). Arquivo público em https://lpduarte.github.io/honeywood/.
+limpo (375 registos). Arquivo público em https://honeywood.lp-cd.com/ (GitHub Pages com domínio
+personalizado; o URL antigo lpduarte.github.io/honeywood redirecciona para lá — os emails
+enviados antes de 10 Dez 2026 dependem desse redirect).
 
 ## Como trabalho aqui (regras)
 
