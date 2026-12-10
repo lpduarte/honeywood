@@ -54,13 +54,13 @@ essa divergência** — é deliberada (ver commit "Deliver enclosures with their
 
 **Data-flow:** OCR (`source/ocr_text/`) → `extract.py`/`parse.py` → `letters.json` →
 limpeza manual → `cleaned.json` → **`render_email.py`** (email) e **`build_site.py`**
-(site) → `send.py` (Gmail SMTP).
+(site) → `send.py` (SMTP do Resend, remetente `honeywood@lp-cd.com`).
 
 **Ficheiros-chave em `source/`:**
 - `build.py` — `load_merged()` (junta letters+cleaned) e `group_by_send_date()`. Importado por quase tudo.
 - `render_email.py` — **renderizador de email autoritativo** (email-safe: estilos inline + table layout). `email_day(letters, unsub_url=...)`, `subject_line()`.
 - `build_site.py` — gera `./site` (calendário + páginas de leitura). Só revela cartas com `send_date <= hoje`.
-- `send.py` — envia o dia via Gmail SMTP. `--date`, `--catchup`, `--dry-run`, `--check`, `--force`.
+- `send.py` — envia o dia pelo relay SMTP do Resend. `--date`, `--catchup`, `--dry-run`, `--check`, `--force`.
 - `money.py` — conversão £(1924-26)→€ hoje, partilhada por email e site ("In today's money").
 - `metric.py` — conversão imperial→métrico (comprimento/peso/área), bloco **"In metric"** sob o do
   dinheiro, partilhado por email e site. Apanha abreviaturas, hifenizadas (`2-in.`) e por extenso
@@ -71,8 +71,13 @@ limpeza manual → `cleaned.json` → **`render_email.py`** (email) e **`build_s
 - `render.py` — renderizador de dia mais antigo, usado só pelo `__main__` de `build.py`; o email real vai por `render_email.py`.
 - Pipeline/QA: `extract.py`, `parse.py`, `rekey.py`, `qa_*.py`, `show_batch.py`, `show_uncleaned.py`, `test_data.py` (guard em CI).
 
-**Config:** `.env` na raiz (gitignored): `GMAIL_USER`, `GMAIL_APP_PASSWORD`,
+**Config:** `.env` na raiz (gitignored): `RESEND_API_KEY`, `HONEYWOOD_FROM`,
 `RECIPIENTS_GIST_ID`, `RECIPIENTS_GIST_TOKEN`. `send.py` lê-o via `load_env()`.
+
+**Envio:** Resend (plano gratuito), domínio `lp-cd.com` verificado lá; DKIM/SPF em
+`resend._domainkey`, `send` e `rsend` na Cloudflare. O correio *recebido* do domínio é do
+iCloud — não ligar "receiving" no Resend nem mexer no MX/SPF da raiz. Tracking de
+aberturas/cliques fica desligado (alteraria os links do email).
 
 ## Playbook local (preview & teste)
 

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Send a day's Honeywood email via Gmail SMTP.
+"""Send a day's Honeywood email via Resend's SMTP relay.
 
 Config (env vars, or a KEY=VALUE file at repo-root .env):
-  GMAIL_USER             sender Gmail address
-  GMAIL_APP_PASSWORD     Gmail app password (16 chars; needs 2-Step Verification)
+  RESEND_API_KEY         Resend API key (sending access); it is the SMTP password
+  HONEYWOOD_FROM         sender address, on a domain verified in Resend
   RECIPIENTS_GIST_ID     private gist holding the recipient list (see recipients.py)
   RECIPIENTS_GIST_TOKEN  classic PAT with the `gist` scope
   HONEYWOOD_UNSUB_BASE   base URL of the unsubscribe Worker (for the one-click link)
@@ -57,7 +57,7 @@ def mask_email(addr):
 
 START_SEND = '2026-06-14'  # nothing is EVER emailed before this; earlier dates are archive-only
 
-def _send_day(s, letters, subject, user, recipients, unsub_base):
+def _send_day(s, letters, subject, sender, recipients, unsub_base):
     """Send one day's letters to every recipient over an open SMTP session."""
     sent, failed = 0, []
     for email_addr, token in recipients:
@@ -65,7 +65,7 @@ def _send_day(s, letters, subject, user, recipients, unsub_base):
         html = email_day(letters, unsub_url=unsub_url)
         msg = MIMEMultipart('alternative')
         msg['Subject'] = subject
-        msg['From'] = formataddr(("The Honeywood File", user))
+        msg['From'] = formataddr(("The Honeywood File", sender))
         msg['To'] = email_addr
         if unsub_url:
             msg['List-Unsubscribe'] = f'<{unsub_url}>'
@@ -73,7 +73,7 @@ def _send_day(s, letters, subject, user, recipients, unsub_base):
         msg.attach(MIMEText("This message is best viewed as HTML.", 'plain'))
         msg.attach(MIMEText(html, 'html'))
         try:
-            s.sendmail(user, [email_addr], msg.as_string()); sent += 1
+            s.sendmail(sender, [email_addr], msg.as_string()); sent += 1
         except Exception as e:
             failed.append((email_addr, str(e)))
     return sent, failed
@@ -90,8 +90,8 @@ def main():
     args = ap.parse_args()
 
     load_env()
-    user = os.environ.get('GMAIL_USER')
-    pw = (os.environ.get('GMAIL_APP_PASSWORD') or '').replace(' ', '')
+    sender = os.environ.get('HONEYWOOD_FROM', '').strip()
+    api_key = os.environ.get('RESEND_API_KEY', '').strip()
     unsub_base = os.environ.get('HONEYWOOD_UNSUB_BASE', '').strip().rstrip('/')
 
     # Connectivity probe: confirm the gist path works (used by a manual CI run).
@@ -128,8 +128,8 @@ def main():
             print(f"[dry-run] {d}: wrote {out}")
         return 0
 
-    if not user or not pw:
-        print("ERROR: set GMAIL_USER and GMAIL_APP_PASSWORD (env or repo-root .env).", file=sys.stderr)
+    if not sender or not api_key:
+        print("ERROR: set HONEYWOOD_FROM and RESEND_API_KEY (env or repo-root .env).", file=sys.stderr)
         return 1
 
     # Recipients: the private gist (fail-closed — see recipients.py). Loaded once for the run.
@@ -142,8 +142,8 @@ def main():
 
     rc = 0
     ctx = ssl.create_default_context()
-    with smtplib.SMTP_SSL('smtp.gmail.com', 465, context=ctx) as s:
-        s.login(user, pw)
+    with smtplib.SMTP_SSL('smtp.resend.com', 465, context=ctx) as s:
+        s.login('resend', api_key)  # Resend's SMTP username is the literal 'resend'
         for d in targets:
             letters = days.get(d)
             if not letters:
@@ -156,7 +156,7 @@ def main():
             if raw:
                 print(f"ERROR: {d} has uncleaned letters {raw}; refusing to send.", file=sys.stderr); rc = 2; continue
             subject = subject_line(letters)
-            sent, failed = _send_day(s, letters, subject, user, recipients, unsub_base)
+            sent, failed = _send_day(s, letters, subject, sender, recipients, unsub_base)
             record_sent(d)
             print(f"{d}: {len(letters)} letter(s) -> sent to {sent} recipient(s); {len(failed)} failed.")
             for addr, err in failed:
