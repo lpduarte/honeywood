@@ -16,7 +16,7 @@ PAPER = '#e8e2d4'  # outer "desk" colour; always the fallback under the pattern 
 # are deliberate. Inherited, but Gmail rewrites <body>, so it goes on every container
 # that might survive, plus a <style> rule as a second net.
 TSA = '-webkit-text-size-adjust:100%;text-size-adjust:100%;'
-SITE_URL = 'https://lpduarte.github.io/honeywood/'  # the archive calendar (GitHub Pages)
+SITE_URL = 'https://honeywood.lp-cd.com/'  # the archive calendar (GitHub Pages, custom domain)
 
 def _bg():
     """Outer background: solid PAPER, plus a tiling pattern image when configured.
