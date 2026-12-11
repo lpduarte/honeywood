@@ -233,7 +233,8 @@ def email_day(recs, unsub_url=None):
       '</table></td></tr></table></body></html>')
 
 def subject_line(recs):
-    return f"The Honeywood File · {fmt_date_en(recs[0]['book_date'])}"
+    # The date alone: the sender's display name is already "The Honeywood File".
+    return fmt_date_en(recs[0]['book_date'])
 
 if __name__ == '__main__':
     import sys
