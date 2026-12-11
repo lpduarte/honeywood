@@ -41,7 +41,7 @@ data/
 source/             pipeline (ver abaixo)
 worker/             Cloudflare Worker: unsubscribe + cron (dispara o workflow)
 site/               output gerado do arquivo (NÃO editar à mão; build_site.py reescreve)
-assets/             PNGs do pattern/ring/etc. (gerados por gen_assets.py, committed)
+assets/             PNGs do pattern/ring/etc. (gerados por gen_assets.py, committed) + avatar.gif (gen_avatar.py)
 reference/          (gitignored) ferramenta de revisão OCR↔EPUB + cache de scans → memória project-epub-crosscheck
 .github/workflows/  honeywood.yml (send+deploy, 2 crons), site.yml (rebuild on push), test.yml
 ```
@@ -68,6 +68,9 @@ limpeza manual → `cleaned.json` → **`render_email.py`** (email) e **`build_s
   (só o bloco converte). Salta notas que explicam o próprio sistema imperial (`_EXPLAINS_IMPERIAL`,
   ex. a nota da "área superficial" em L158-0 — convertê-la seria contrassenso).
 - `recipients.py` / `manage_recipients.py` — lista de destinatários (gist privado) e CLI.
+- `gen_avatar.py` — gera `assets/avatar.gif`, o selo animado que é a foto de perfil da conta Google do
+  remetente (é isso que o Gmail mostra como avatar). Carregado lá à mão; nem o envio nem o site o usam.
+  Precisa de Pillow.
 - `render.py` — renderizador de dia mais antigo, usado só pelo `__main__` de `build.py`; o email real vai por `render_email.py`.
 - Pipeline/QA: `extract.py`, `parse.py`, `rekey.py`, `qa_*.py`, `show_batch.py`, `show_uncleaned.py`, `test_data.py` (guard em CI).
 
