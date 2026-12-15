@@ -10,7 +10,7 @@ from pathlib import Path
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 from build import load_merged, group_by_send_date
-from render_email import email_day, subject_line
+from render_email import email_day, subject_line, LAST_ID
 import money
 
 START = '2026-06-14'
@@ -27,6 +27,15 @@ for r in recs:
     check((r.get('from') or '').strip(), f"{rid}: empty 'from'")
     check((r.get('to') or '').strip(), f"{rid}: empty 'to'")
     check((r.get('body') or '').strip(), f"{rid}: empty 'body'")
+
+# "The End" hangs on the id of the book's final letter: it must be the last one sent,
+# alone on its day, and it must be the only email that carries the words.
+last = max(recs, key=lambda r: r['seq'])
+check(last['id'] == LAST_ID, f"LAST_ID is {LAST_ID} but the final letter is {last['id']}")
+check(last['send_date'] == max(r['send_date'] for r in recs), f"{LAST_ID} is not on the last send-day")
+for d, letters in group_by_send_date(recs, future_only=False).items():
+    has = '>The End</div>' in email_day(letters)
+    check(has == (letters[-1]['id'] == LAST_ID), f"{d}: 'The End' {'present' if has else 'missing'}")
 
 # Every send-day renders without raising, and nothing uncleaned is ever emailed.
 days = group_by_send_date(recs, future_only=False)
