@@ -17,6 +17,10 @@ PAPER = '#e8e2d4'  # outer "desk" colour; always the fallback under the pattern 
 # that might survive, plus a <style> rule as a second net.
 TSA = '-webkit-text-size-adjust:100%;text-size-adjust:100%;'
 SITE_URL = 'https://honeywood.lp-cd.com/'  # the archive calendar (GitHub Pages, custom domain)
+# The book's final letter. Its card closes with "The End": the one line here that is not
+# Creswell's (his book stops at the last note, then the index), added on purpose so that
+# readers are not left waiting for another email. test_data.py checks the id.
+LAST_ID = 'L165-1'
 
 def _bg():
     """Outer background: solid PAPER, plus a tiling pattern image when configured.
@@ -161,6 +165,13 @@ def sheet(rec, tail=''):
           f'text-align:center;">{esc(rec["chapter"])}</div>'
           f'<div style="border-bottom:1px solid #ddd2b8;font-size:0;line-height:0;margin:18px 0 22px;">&nbsp;</div>')
 
+    # Set like a chapter title, ruled off above; the footer's own rule closes it below.
+    end_html = ''
+    if rec.get('id') == LAST_ID:
+        end_html = (
+          f'<div style="border-top:1px solid #ddd2b8;margin-top:28px;padding-top:24px;font-family:{FONT};'
+          f'font-size:21px;font-style:italic;color:#5c4f38;text-align:center;">The End</div>')
+
     return (
       f'<tr><td style="padding-bottom:20px;">'
       f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" '
@@ -172,7 +183,7 @@ def sheet(rec, tail=''):
       f'<div style="font-family:{FONT};font-size:14.5px;font-weight:bold;color:#2b2620;padding-top:7px;">to {to_line}</div>'
       f'{encl_html}'
       f'<div style="border-bottom:1px solid #ddd2b8;font-size:0;line-height:0;margin:15px 0;">&nbsp;</div>'
-      f'{subject_html}{sal_html}{body_html}{closing_html}{note_html}{money_html}{metric_html}{tail}'
+      f'{subject_html}{sal_html}{body_html}{closing_html}{note_html}{money_html}{metric_html}{end_html}{tail}'
       f'</td></tr></table></td></tr>')
 
 def email_day(recs, unsub_url=None):

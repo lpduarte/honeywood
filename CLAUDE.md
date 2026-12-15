@@ -59,6 +59,8 @@ limpeza manual → `cleaned.json` → **`render_email.py`** (email) e **`build_s
 **Ficheiros-chave em `source/`:**
 - `build.py` — `load_merged()` (junta letters+cleaned) e `group_by_send_date()`. Importado por quase tudo.
 - `render_email.py` — **renderizador de email autoritativo** (email-safe: estilos inline + table layout). `email_day(letters, unsub_url=...)`, `subject_line()`.
+  A última carta (`LAST_ID`, 14 Fev 2028) fecha com "The End" no estilo dos títulos de capítulo, no email e no site.
+  É a única linha que não é de Creswell — excepção deliberada à regra 1, para ninguém ficar à espera de mais um email.
 - `build_site.py` — gera `./site` (calendário + páginas de leitura). Só revela cartas com `send_date <= hoje`.
   Todas as páginas levam `noindex`: o projecto é fechado, só para amigos, e não deve aparecer em motores de busca.
 - `send.py` — envia o dia pelo relay SMTP do Resend. `--date`, `--catchup`, `--dry-run`, `--check`, `--force`.

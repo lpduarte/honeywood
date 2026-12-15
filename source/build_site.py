@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT / 'source'))
 from build import load_merged
-from render_email import split_salutation_closing, fmt_date_en, esc
+from render_email import split_salutation_closing, fmt_date_en, esc, LAST_ID
 import money, metric
 
 calendar.setfirstweekday(0)
@@ -266,6 +266,8 @@ for iso, letters in bydate.items():
     navfoot = '<div class="nav nav--foot">' + navinner + '</div>'
     head = '<div class="head"><div class="bookname">The Honeywood File</div><div class="date">%s</div></div>' % fmt_date_en(iso)
     cards = ''.join(card_html(r) for r in letters)
+    if letters[-1]['id'] == LAST_ID:   # see render_email.LAST_ID
+        cards += '<div class="chapter"><span class="dash"></span>The End</div>'
     (SITE / dayfile(iso)).write_text(page(CSS_READ, '<div class="col">' + nav + head + cards + navfoot + '</div>'), encoding='utf-8')
 
 WD = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
