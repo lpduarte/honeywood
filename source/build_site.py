@@ -242,7 +242,9 @@ CSS_STATUS = CORE + """
 
 def dayfile(i): return "day_%s.html" % i
 def page(css, bodyhtml):
+    # A private reading among friends, not a publication: ask search engines to stay out.
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            '<meta name="robots" content="noindex">'
             '<title>The Honeywood File</title><link rel="icon" type="image/png" href="favicon.png">'
             + HEADJS + FONT + '<style>' + css + '</style></head><body>' + TOGGLE + bodyhtml + JS + '</body></html>')
 
