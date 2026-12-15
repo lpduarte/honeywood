@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT / 'source'))
 from build import load_merged
-from render_email import split_salutation_closing, fmt_date_en, esc, LAST_ID
+from render_email import split_salutation_closing, fmt_date_en, esc, LAST_ID, SITE_URL
 import money, metric
 
 calendar.setfirstweekday(0)
@@ -241,10 +241,19 @@ CSS_STATUS = CORE + """
 """
 
 def dayfile(i): return "day_%s.html" % i
-def page(css, bodyhtml):
+# What a chat app shows when a link to the archive is pasted: the same card for every page
+# (assets/share.png, from gen_share.py), with the day's date in the title on a reading page.
+OG_DESC = 'H. B. Creswell’s 1929 novel in letters, each one delivered on the day it was written.'
+def og(title, path):
+    return ''.join('<meta property="og:%s" content="%s">' % (k, H.escape(v, quote=True)) for k, v in (
+        ('type', 'website'), ('site_name', 'The Honeywood File'), ('title', title), ('description', OG_DESC),
+        ('url', SITE_URL + path), ('image', SITE_URL + 'share.png'), ('image:width', '1200'), ('image:height', '630'),
+    )) + '<meta name="twitter:card" content="summary_large_image">'
+
+def page(css, bodyhtml, share=''):
     # A private reading among friends, not a publication: ask search engines to stay out.
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            '<meta name="robots" content="noindex">'
+            '<meta name="robots" content="noindex">' + share +
             '<title>The Honeywood File</title><link rel="icon" type="image/png" href="favicon.png">'
             + HEADJS + FONT + '<style>' + css + '</style></head><body>' + TOGGLE + bodyhtml + JS + '</body></html>')
 
@@ -268,7 +277,8 @@ for iso, letters in bydate.items():
     cards = ''.join(card_html(r) for r in letters)
     if letters[-1]['id'] == LAST_ID:   # see render_email.LAST_ID
         cards += '<div class="chapter"><span class="dash"></span>The End</div>'
-    (SITE / dayfile(iso)).write_text(page(CSS_READ, '<div class="col">' + nav + head + cards + navfoot + '</div>'), encoding='utf-8')
+    (SITE / dayfile(iso)).write_text(page(CSS_READ, '<div class="col">' + nav + head + cards + navfoot + '</div>',
+                                         og(fmt_date_en(iso) + ' · The Honeywood File', dayfile(iso))), encoding='utf-8')
 
 WD = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 def mini(y, m):
@@ -303,7 +313,7 @@ cal_body = ('<div class="wrap"><div class="title">The Honeywood File</div>'
             '<div class="credit">Inspired by Studio Kirkland&rsquo;s '
             '<a href="https://honeywooddaily.substack.com/" target="_blank" rel="noopener">Honeywood Daily</a></div>'
             + body + '</div>')
-(SITE / 'index.html').write_text(page(CSS_CAL, cal_body), encoding='utf-8')
+(SITE / 'index.html').write_text(page(CSS_CAL, cal_body, og('The Honeywood File', '')), encoding='utf-8')
 
 # ---------- status page (operational dashboard; not linked from the archive) ----------
 # Static shell; the chart data is fetched LIVE in the browser from the public runs API,
