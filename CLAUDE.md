@@ -41,7 +41,7 @@ data/
 source/             pipeline (ver abaixo)
 worker/             Cloudflare Worker: unsubscribe + cron (dispara o workflow)
 site/               output gerado do arquivo (NÃO editar à mão; build_site.py reescreve)
-assets/             PNGs do pattern/ring/etc. (gerados por gen_assets.py, committed) + avatar.gif (gen_avatar.py)
+assets/             PNGs do pattern/ring/etc. (gerados por gen_assets.py, committed) + avatar.gif (gen_avatar.py) + share.png (gen_share.py)
 reference/          (gitignored) ferramenta de revisão OCR↔EPUB + cache de scans → memória project-epub-crosscheck
 .github/workflows/  honeywood.yml (send+deploy, 2 crons), site.yml (rebuild on push), test.yml
 ```
@@ -71,6 +71,9 @@ limpeza manual → `cleaned.json` → **`render_email.py`** (email) e **`build_s
   (só o bloco converte). Salta notas que explicam o próprio sistema imperial (`_EXPLAINS_IMPERIAL`,
   ex. a nota da "área superficial" em L158-0 — convertê-la seria contrassenso).
 - `recipients.py` / `manage_recipients.py` — lista de destinatários (gist privado) e CLI.
+- `gen_share.py` — gera `assets/share.png` (1200×630), a imagem que aparece ao colar um link do arquivo numa conversa
+  (`og:image`, posto por `build_site.py` no calendário e nas páginas de dia; a página de status não leva). O selo aí é
+  de tinta opaca — textura em tom, não em alfa — para tapar o traço do título. Precisa de Pillow e de um Chrome/Chromium.
 - `gen_avatar.py` — gera `assets/avatar.gif`, o selo animado que é a foto de perfil da conta Google do
   remetente (é isso que o Gmail mostra como avatar). Carregado lá à mão; nem o envio nem o site o usam.
   Precisa de Pillow.
