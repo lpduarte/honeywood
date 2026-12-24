@@ -41,7 +41,7 @@ data/
 source/             pipeline (ver abaixo)
 worker/             Cloudflare Worker: unsubscribe + cron (dispara o workflow)
 site/               output gerado do arquivo (NÃO editar à mão; build_site.py reescreve)
-assets/             PNGs do pattern/ring/etc. (gerados por gen_assets.py, committed) + avatar.gif (gen_avatar.py) + share.png (gen_share.py)
+assets/             PNGs do pattern/ring/etc. (gerados por gen_assets.py, committed) + avatar.gif (gen_avatar.py) + share.png (gen_share.py) + paper_*.png (gen_paper.py)
 reference/          (gitignored) ferramenta de revisão OCR↔EPUB + cache de scans → memória project-epub-crosscheck
 .github/workflows/  honeywood.yml (send+deploy, 2 crons), site.yml (rebuild on push), test.yml
 ```
@@ -70,6 +70,12 @@ limpeza manual → `cleaned.json` → **`render_email.py`** (email) e **`build_s
   (`Four feet nine`); áreas da disputa da janela vão a m². O texto das cartas fica **imperial intacto**
   (só o bloco converte). Salta notas que explicam o próprio sistema imperial (`_EXPLAINS_IMPERIAL`,
   ex. a nota da "área superficial" em L158-0 — convertê-la seria contrassenso).
+- `paper.py` — **em que papel está cada carta** (cor, formato, dobras), decidido num só sítio, por `from_key`. Ancorado no
+  livro onde ele ajuda: o arquivo é o do escritório do Spinlove, por isso o que de lá saiu são cópias a papel químico, finas
+  e nunca dobradas (nota a L091-0), e o que lá chegou são originais com dobras; os telegramas vêm marcados no `kind`. O resto é
+  interpretação aprovada pelo utilizador. Um remetente sem papel falha em `test_data.py`. Por agora só o site o usa.
+  O papel acaba na despedida: nota do editor e conversões vão numa folha à parte (`.slip`), encaixada por baixo da carta.
+- `gen_paper.py` — gera as texturas `assets/paper_*.png` (só biblioteca padrão; determinístico).
 - `recipients.py` / `manage_recipients.py` — lista de destinatários (gist privado) e CLI.
 - `gen_share.py` — gera `assets/share.png` (1200×630), a imagem que aparece ao colar um link do arquivo numa conversa
   (`og:image`, posto por `build_site.py` no calendário e nas páginas de dia; a página de status não leva). O selo aí é

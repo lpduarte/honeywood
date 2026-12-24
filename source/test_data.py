@@ -11,7 +11,7 @@ HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 from build import load_merged, group_by_send_date
 from render_email import email_day, subject_line, LAST_ID
-import money
+import money, paper
 
 START = '2026-06-14'
 errors = []
@@ -50,6 +50,15 @@ for d, letters in days.items():
     if d >= START:
         raw = [l['id'] for l in letters if not l.get('cleaned')]
         check(not raw, f"{d}: uncleaned letters would be emailed: {raw}")
+
+# Every letter has a paper, every paper has its texture, and no sender is listed for nothing.
+for r in recs:
+    try: paper.folds(r)
+    except KeyError: errors.append(f"{r['id']}: sender {r.get('from_key')!r} has no paper in paper.SENDERS")
+for name in set(paper.SENDERS.values()) - set(paper.PAPERS): errors.append(f"paper.SENDERS: unknown paper {name!r}")
+for key in set(paper.SENDERS) - {r.get('from_key') for r in recs}: errors.append(f"paper.SENDERS: no letter from {key!r}")
+for name, p in paper.PAPERS.items():
+    check((HERE.parent / 'assets' / f"paper_{p['texture']}.png").exists(), f"paper {name}: texture {p['texture']} missing from assets/")
 
 # Title convention guard: the book never titles Grigblay 'Mr. Grigblay' in headers.
 for r in recs:
