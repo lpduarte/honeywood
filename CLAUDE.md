@@ -61,6 +61,8 @@ limpeza manual → `cleaned.json` → **`render_email.py`** (email) e **`build_s
 - `render_email.py` — **renderizador de email autoritativo** (email-safe: estilos inline + table layout). `email_day(letters, unsub_url=...)`, `subject_line()`.
   A última carta (`LAST_ID`, 14 Fev 2028) fecha com "The End" no estilo dos títulos de capítulo, no email e no site.
   É a única linha que não é de Creswell — excepção deliberada à regra 1, para ninguém ficar à espera de mais um email.
+  O papel das cartas é feito com cor de fundo + PNGs transparentes (`mail_*.png`), porque o Gmail **retira o `box-shadow`** e no
+  modo escuro muda cores mas não imagens. Rodapé e "The End" vão na folha da nota da última carta.
 - `build_site.py` — gera `./site` (calendário + páginas de leitura). Só revela cartas com `send_date <= hoje`.
   Todas as páginas levam `noindex`: o projecto é fechado, só para amigos, e não deve aparecer em motores de busca.
 - `send.py` — envia o dia pelo relay SMTP do Resend. `--date`, `--catchup`, `--dry-run`, `--check`, `--force`.
@@ -73,7 +75,7 @@ limpeza manual → `cleaned.json` → **`render_email.py`** (email) e **`build_s
 - `paper.py` — **em que papel está cada carta** (cor, formato, dobras), decidido num só sítio, por `from_key`. Ancorado no
   livro onde ele ajuda: o arquivo é o do escritório do Spinlove, por isso o que de lá saiu são cópias a papel químico, finas
   e nunca dobradas (nota a L091-0), e o que lá chegou são originais com dobras; os telegramas vêm marcados no `kind`. O resto é
-  interpretação aprovada pelo utilizador. Um remetente sem papel falha em `test_data.py`. Por agora só o site o usa.
+  interpretação aprovada pelo utilizador. Um remetente sem papel falha em `test_data.py`. Usado pelo site e pelo email.
   O papel acaba na despedida: nota do editor e conversões vão numa folha à parte (`.slip`), encaixada por baixo da carta.
 - `gen_paper.py` — gera as texturas (só biblioteca padrão; determinístico): `assets/paper_*.png` para o site e `mail_*.png`
   para o email, mais simples e quase sem marcas claras. **Nunca renomear nem apagar um `mail_*.png`:** os emails já
