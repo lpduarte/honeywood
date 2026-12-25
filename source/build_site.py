@@ -112,7 +112,7 @@ def paper_css():
     for name, p in paper.PAPERS.items():
         light, dark = p['colour']
         out.append('.p-%s{--paper:%s;--tex:url(paper_%s.png);--texo:%s;%s}' % (
-            name, light, p['texture'], p['strength'], 'max-width:%dpx;' % p['width'] if p['width'] else ''))
+            name, light, p['texture'], p['strength'], 'max-width:%dpx;' % p['width'][0] if p['width'] else ''))
         out.append('[data-theme=dark] .p-%s{--paper:%s;--texo:%.2f;}' % (
             name, dark, p['strength'] * (.31 if p['texture'] == 'wavy' else .7)))
         if p['texture'] == 'wavy': out.append('.p-%s{--texs:760px;}' % name)

@@ -5,12 +5,12 @@ silently break the corpus. No deps; exits non-zero on any failure.
   python3 source/test_data.py
 """
 from __future__ import annotations
-import sys, json
+import sys, json, re
 from pathlib import Path
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 from build import load_merged, group_by_send_date
-from render_email import email_day, subject_line, LAST_ID
+from render_email import email_day, subject_line, LAST_ID, SITE_URL
 import money, paper
 
 START = '2026-06-14'
@@ -38,10 +38,14 @@ for d, letters in group_by_send_date(recs, future_only=False).items():
     check(has == (letters[-1]['id'] == LAST_ID), f"{d}: 'The End' {'present' if has else 'missing'}")
 
 # Every send-day renders without raising, and nothing uncleaned is ever emailed.
+images = set()   # everything the emails load from the archive's address
 days = group_by_send_date(recs, future_only=False)
 for d, letters in days.items():
     try:
-        email_day(letters, unsub_url='https://x.example/u?t=T'); subject_line(letters)
+        mail = email_day(letters, unsub_url='https://x.example/u?t=T'); subject_line(letters)
+        # Gmail cuts a message at about 102 KB, which would hide the unsubscribe link.
+        check(len(mail.encode()) < 90_000, f"{d}: email is {len(mail.encode()) // 1000} KB, too near Gmail's cut")
+        images |= set(re.findall(re.escape(SITE_URL) + r'([\w.-]+\.png)', mail))
         for l in letters:
             if l.get('book_date'):
                 money.rows(l['body'], int(l['book_date'][:4]))
@@ -59,6 +63,8 @@ for name in set(paper.SENDERS.values()) - set(paper.PAPERS): errors.append(f"pap
 for key in set(paper.SENDERS) - {r.get('from_key') for r in recs}: errors.append(f"paper.SENDERS: no letter from {key!r}")
 for name, p in paper.PAPERS.items():
     check((HERE.parent / 'assets' / f"paper_{p['texture']}.png").exists(), f"paper {name}: texture {p['texture']} missing from assets/")
+
+for name in images: check((HERE.parent / 'assets' / name).exists(), f"emails load {name}, which is not in assets/")
 
 # Title convention guard: the book never titles Grigblay 'Mr. Grigblay' in headers.
 for r in recs:

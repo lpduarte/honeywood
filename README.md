@@ -33,7 +33,7 @@ money in today's euros (`source/money.py`) and imperial measures in metric
 (`source/metric.py`). They share a slip of their own with Creswell's notes, tucked under
 the letter.
 
-In the archive each correspondent writes on their own paper (`source/paper.py`). Part of
+Each correspondent writes on their own paper (`source/paper.py`). Part of
 that comes from the book: the file is Spinlove's, so his own letters are the thin carbon
 copies his office kept, and those he received are originals, creased from the envelope.
 

@@ -6,20 +6,21 @@ there as thin copies, never folded into an envelope, and what it RECEIVED is the
 originals, creased. The book also marks its telegrams. The rest is our reading of the characters.
 
 This module holds the decision only (who, colour, size, folds). How a paper is drawn belongs
-to the renderer: build_site.py for the archive, with the textures from gen_paper.py.
+to the renderers, which can do different things: build_site.py (CSS) and render_email.py
+(plain images), each with its own set of textures from gen_paper.py.
 """
 
-# colour: (light, dark theme) · width: sheet width on the site, None = the full column
-# texture: a tile from gen_paper.py · strength: how strongly it shows, 0-1
+# colour: (light, dark theme; the email has only the light) · width: (archive, email) in px, None = the full column
+# texture: a tile from gen_paper.py · strength: how strongly it shows in the archive, 0-1
 PAPERS = {
     'copy':     {'colour': ('#f8f7f1', '#282724'), 'texture': 'wavy',  'strength': 1.0,  'width': None},
     'brash':    {'colour': ('#f9eed6', '#30291c'), 'texture': 'laid',  'strength': 0.96, 'width': None},
-    'note':     {'colour': ('#f8ebe4', '#302623'), 'texture': 'laid',  'strength': 0.67, 'width': 540},
+    'note':     {'colour': ('#f8ebe4', '#302623'), 'texture': 'laid',  'strength': 0.67, 'width': (540, 480)},
     'grigblay': {'colour': ('#f2eee2', '#2b2923'), 'texture': 'wove',  'strength': 0.83, 'width': None},
     'trade':    {'colour': ('#f6f3eb', '#292724'), 'texture': 'wove',  'strength': 0.67, 'width': None},
     'official': {'colour': ('#eaeeea', '#252928'), 'texture': 'laid',  'strength': 0.75, 'width': None},
-    'rough':    {'colour': ('#f0e4c9', '#322a1c'), 'texture': 'rough', 'strength': 1.0,  'width': 600},
-    'telegram': {'colour': ('#f2dcb3', '#392d1c'), 'texture': 'rough', 'strength': 0.83, 'width': 540},
+    'rough':    {'colour': ('#f0e4c9', '#322a1c'), 'texture': 'rough', 'strength': 1.0,  'width': (600, 520)},
+    'telegram': {'colour': ('#f2dcb3', '#392d1c'), 'texture': 'rough', 'strength': 0.83, 'width': (540, 480)},
 }
 
 # Keyed by from_key, the stable identity: the visible names vary ("Sir Leslie Brash", "Brash").
