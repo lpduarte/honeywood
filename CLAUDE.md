@@ -41,7 +41,7 @@ data/
 source/             pipeline (ver abaixo)
 worker/             Cloudflare Worker: unsubscribe + cron (dispara o workflow)
 site/               output gerado do arquivo (NÃO editar à mão; build_site.py reescreve)
-assets/             PNGs do pattern/ring/etc. (gerados por gen_assets.py, committed) + avatar.gif (gen_avatar.py) + share.png (gen_share.py) + paper_*.png (gen_paper.py)
+assets/             PNGs do pattern/ring/etc. (gerados por gen_assets.py, committed) + avatar.gif (gen_avatar.py) + share.png (gen_share.py) + paper_*.png e mail_*.png (gen_paper.py)
 reference/          (gitignored) ferramenta de revisão OCR↔EPUB + cache de scans → memória project-epub-crosscheck
 .github/workflows/  honeywood.yml (send+deploy, 2 crons), site.yml (rebuild on push), test.yml
 ```
@@ -75,7 +75,9 @@ limpeza manual → `cleaned.json` → **`render_email.py`** (email) e **`build_s
   e nunca dobradas (nota a L091-0), e o que lá chegou são originais com dobras; os telegramas vêm marcados no `kind`. O resto é
   interpretação aprovada pelo utilizador. Um remetente sem papel falha em `test_data.py`. Por agora só o site o usa.
   O papel acaba na despedida: nota do editor e conversões vão numa folha à parte (`.slip`), encaixada por baixo da carta.
-- `gen_paper.py` — gera as texturas `assets/paper_*.png` (só biblioteca padrão; determinístico).
+- `gen_paper.py` — gera as texturas (só biblioteca padrão; determinístico): `assets/paper_*.png` para o site e `mail_*.png`
+  para o email, mais simples e quase sem marcas claras. **Nunca renomear nem apagar um `mail_*.png`:** os emails já
+  enviados vão buscá-los ao site.
 - `recipients.py` / `manage_recipients.py` — lista de destinatários (gist privado) e CLI.
 - `gen_share.py` — gera `assets/share.png` (1200×630), a imagem que aparece ao colar um link do arquivo numa conversa
   (`og:image`, posto por `build_site.py` no calendário e nas páginas de dia; a página de status não leva). O selo aí é
