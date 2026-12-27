@@ -10,10 +10,16 @@ For the archive:
 
 For the email, which cannot do as much (see render_email.py), a plainer set, almost without
 light marks: some clients darken the paper but not the image, and light would then glare.
-  mail_{wove,laid,rough,wavy}.png   the same four papers
-  mail_fold_h.png, mail_fold_v.png  one crease, across and down
-  mail_shade.png, _l, _r            the shadow under a letter, and its two soft ends
+  mail_{wove,laid,rough,wavy}.png          the same four papers
+  mail32_crease_h.png, mail32_crease_v.png one crease, across and down
+  mail32_shade.png, _l, _r                 the shadow under a letter, and its two soft ends
 Sent emails load these from the archive's address: never rename or delete one.
+
+The creases and shadows are RGBA ("32"), not palette. Gmail serves images through a proxy that
+cuts a palette PNG down to a handful of tones (a fold came out with 7, a shadow with 4), which
+turns a soft gradient into flat steps; an RGBA image arrives untouched. The papers stay palette:
+they are large, and lose little. mail_fold_{h,v}.png and mail_shade{,_l,_r}.png are the palette
+originals: the email of 27 Dec 2026 still loads them, so they stay, but nothing draws them now.
 
 Seamless transparent tiles holding dark and light marks only, so one tile sits on any paper
 colour in either theme. Colours, and who writes on what, live in paper.py. Standard library only.
@@ -65,6 +71,17 @@ def png(name, w, h, v, light=LIGHT, levels=85):
     (OUT / name).write_bytes(b'\x89PNG\r\n\x1a\n' + ch(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 3, 0, 0, 0))
                              + ch(b'PLTE', plte) + ch(b'tRNS', alpha) + ch(b'IDAT', zlib.compress(raw, 9)) + ch(b'IEND', b''))
     print(name, '%.1f KB' % ((OUT / name).stat().st_size / 1024))
+
+
+def rgba(name, w, h, v, light=LIGHT):
+    """The same as png(), written as RGBA and at full strength resolution: for the email's small
+    gradients, which do not survive Gmail's handling of a palette (see the note at the top)."""
+    px = b''.join(bytes((DARK if a >= 0 else light) + (min(255, int(abs(a) * 255 + .5)),)) for a in v)
+    raw = b''.join(b'\0' + px[j * w * 4:(j + 1) * w * 4] for j in range(h))
+    def ch(t, d): return struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & M32)
+    (OUT / name).write_bytes(b'\x89PNG\r\n\x1a\n' + ch(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 6, 0, 0, 0))
+                             + ch(b'IDAT', zlib.compress(raw, 9)) + ch(b'IEND', b''))
+    print(name, '%d B' % (OUT / name).stat().st_size)
 
 
 def sheet(name, seed, grain, octaves, fibres, length, ink, laid=0, n=576, level=.54):
@@ -124,10 +141,12 @@ def wavy(name, seed=21, n=380, level=.585):
 
 
 # ---- the email's set ----
-def mail(name, w, h, f, levels=255):
+def mail(name, w, h, f, levels=255, write=png):
     """An email image from f(i, j). Light marks are capped hard (see the note at the top)."""
     v = [f(i, j) for j in range(h) for i in range(w)]
-    png(name, w, h, [min(a, .5) if a > 0 else max(a, -.16) for a in v], light=(255, 248, 232), levels=levels)
+    v = [min(a, .5) if a > 0 else max(a, -.16) for a in v]
+    if write is png: png(name, w, h, v, light=(255, 248, 232), levels=levels)
+    else: write(name, w, h, v, light=(255, 248, 232))
 
 
 def mail_sheet(name, seed, grain, octaves, k, laid=0, n=288):
@@ -143,11 +162,12 @@ def mail_sheet(name, seed, grain, octaves, k, laid=0, n=288):
 
 
 def crease(p):
-    """Across a fold, p pixels from it: shade gathering, a dark line, a trace of light."""
+    """Across a fold, p pixels from it: shade gathering, a dark line, a trace of light.
+    The shade does the work, ending hard at the line; the light is kept low for dark themes."""
     t = p - 60
     if t < -62 or t > 54: return 0
-    if t < 0: return .054 * (1 + t / 62) if t < -1 else .125
-    return -.11 if t < 1 else -.06 if t < 4 else -.04 * (1 - (t - 4) / 50)
+    if t < 0: return .11 * (1 + t / 62) if t < -1 else .22
+    return -.10 if t < 1 else -.055 if t < 4 else -.036 * (1 - (t - 4) / 50)
 
 
 def shade(j, d=8):
@@ -162,11 +182,11 @@ def mail_set():
     mail_sheet('mail_rough.png', 13, .085, [(72, .045), (20, .025)], k=.6)
     slope = _swell(rng(21), 380)
     mail('mail_wavy.png', 380, 380, lambda i, j: slope(i, j) * .435)
-    mail('mail_fold_h.png', 4, 120, lambda i, j: crease(j))
-    mail('mail_fold_v.png', 120, 4, lambda i, j: crease(i))
-    mail('mail_shade.png', 4, 8, lambda i, j: shade(j))
-    mail('mail_shade_l.png', 16, 8, lambda i, j: shade(j, i + .5))
-    mail('mail_shade_r.png', 16, 8, lambda i, j: shade(j, 15.5 - i))
+    mail('mail32_crease_h.png', 4, 120, lambda i, j: crease(j), write=rgba)
+    mail('mail32_crease_v.png', 120, 4, lambda i, j: crease(i), write=rgba)
+    mail('mail32_shade.png', 4, 8, lambda i, j: shade(j), write=rgba)
+    mail('mail32_shade_l.png', 16, 8, lambda i, j: shade(j, i + .5), write=rgba)
+    mail('mail32_shade_r.png', 16, 8, lambda i, j: shade(j, 15.5 - i), write=rgba)
 
 
 if __name__ == '__main__':
