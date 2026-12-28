@@ -78,8 +78,11 @@ limpeza manual → `cleaned.json` → **`render_email.py`** (email) e **`build_s
   interpretação aprovada pelo utilizador. Um remetente sem papel falha em `test_data.py`. Usado pelo site e pelo email.
   O papel acaba na despedida: nota do editor e conversões vão numa folha à parte (`.slip`), encaixada por baixo da carta.
 - `gen_paper.py` — gera as texturas (só biblioteca padrão; determinístico): `assets/paper_*.png` para o site e `mail_*.png`
-  para o email, mais simples e quase sem marcas claras. **Nunca renomear nem apagar um `mail_*.png`:** os emails já
-  enviados vão buscá-los ao site.
+  para o email, mais simples e quase sem marcas claras. **Nunca renomear nem apagar um `mail_*.png` ou `mail32_*.png`:** os emails já
+  enviados vão buscá-los ao site. Vincos e sombras são RGBA (`mail32_*.png`), não paleta: o proxy de imagens do Gmail
+  reduz um PNG de paleta a meia dúzia de tons e o gradiente chega em degraus; RGBA passa intacto. Mudar o desenho de um
+  deles pede **nome novo** (o proxy pode guardar a versão antiga). `mail_fold_*.png` e `mail_shade*.png` são os originais
+  em paleta, congelados: só o email de 27 Dez 2026 os usa e o gerador já não os escreve.
 - `recipients.py` / `manage_recipients.py` — lista de destinatários (gist privado) e CLI.
 - `gen_share.py` — gera `assets/share.png` (1200×630), a imagem que aparece ao colar um link do arquivo numa conversa
   (`og:image`, posto por `build_site.py` no calendário e nas páginas de dia; a página de status não leva). O selo aí é

@@ -23,7 +23,9 @@ SITE_URL = 'https://honeywood.lp-cd.com/'  # the archive calendar (GitHub Pages,
 # transparent PNGs (mail_*.png, from gen_paper.py) over a plain background-color. With images
 # blocked the colours still tell the papers apart. Checked in Gmail, light and dark.
 def _img(name, repeat, pos, size=''):
-    return (f"background-image:url('{SITE_URL}mail_{name}.png');background-repeat:{repeat};background-position:{pos};"
+    """One of gen_paper.py's email images, by file name. The creases and shadows are the RGBA
+    ones (mail32_*): Gmail's image proxy flattens a palette PNG's gradient into a few steps."""
+    return (f"background-image:url('{SITE_URL}{name}.png');background-repeat:{repeat};background-position:{pos};"
             + (f'background-size:{size};' if size else ''))
 
 def _mix(a, b, t):
@@ -31,14 +33,14 @@ def _mix(a, b, t):
     return '#' + ''.join('%02x' % round(int(a[i:i + 2], 16) * t + int(b[i:i + 2], 16) * (1 - t)) for i in (1, 3, 5))
 
 # A crease is one background on one nested div, placed by percentage: it holds at any letter length.
-_ACROSS = lambda y: _img('fold_h', 'repeat-x', f'0 {y}')
+_ACROSS = lambda y: _img('mail32_crease_h', 'repeat-x', f'0 {y}')
 _CREASES = {'': [''], 'half': [_ACROSS('50%')], 'thirds': [_ACROSS('33.4%'), _ACROSS('66.2%')],
-            'quarters': [_ACROSS('50%'), _img('fold_v', 'repeat-y', '50% 0')]}
+            'quarters': [_ACROSS('50%'), _img('mail32_crease_v', 'repeat-y', '50% 0')]}
 
 def _gutter(side):
     """The desk beside the slip, or beside the bare shadow: the shadow's end fades out sideways."""
     return (f'<td class="gut" width="16" style="width:16px;font-size:0;line-height:0;'
-            f'{_img("shade_" + side, "no-repeat", "0 0" if side == "l" else "100% 0")}">&nbsp;</td>')
+            f'{_img("mail32_shade_" + side, "no-repeat", "0 0" if side == "l" else "100% 0")}">&nbsp;</td>')
 
 # The book's final letter. Its card closes with "The End": the one line here that is not
 # Creswell's (his book stops at the last note, then the index), added on purpose so that
@@ -216,8 +218,8 @@ def sheet(rec, tail=''):
 
     *outer, inner = _CREASES[paper.folds(rec)]
     w = sort['width'][1] if sort['width'] else 600
-    texture = _img(sort['texture'], 'repeat', '0 0', '760px 760px' if sort['texture'] == 'wavy' else '288px 288px')
-    shade = _img('shade', 'repeat-x', '0 0')
+    texture = _img('mail_' + sort['texture'], 'repeat', '0 0', '760px 760px' if sort['texture'] == 'wavy' else '288px 288px')
+    shade = _img('mail32_shade', 'repeat-x', '0 0')
     under = (f'<td><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#faf6ec;">'
              f'<tr><td class="slip" style="padding:28px 34px 26px;{TSA}{shade}">{slip}</td></tr></table></td>'
              if slip else f'<td style="height:8px;font-size:0;line-height:0;{shade}">&nbsp;</td>')
